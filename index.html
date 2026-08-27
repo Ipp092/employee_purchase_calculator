@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="color-scheme" content="light" />
+  <title>社員購入価格 計算</title>
+  <style>
+    :root{
+      --bg:#f3f4f6;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --accent:#111827;
+      --soft:#f9fafb;
+      --danger:#b91c1c;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      min-height:100vh;
+      padding:24px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",
+        "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(255,255,255,.95) 0, rgba(255,255,255,.55) 28%, transparent 55%),
+        var(--bg);
+    }
+
+    .wrap{width:min(100%,520px)}
+
+    h1{
+      margin:0 0 6px;
+      font-size:28px;
+      line-height:1.25;
+      letter-spacing:-.03em;
+    }
+
+    .sub{
+      margin:0 0 22px;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.6;
+    }
+
+    .card{
+      padding:22px;
+      background:var(--card);
+      border:1px solid rgba(17,24,39,.06);
+      border-radius:22px;
+      box-shadow:0 18px 50px rgba(17,24,39,.08);
+    }
+
+    .field{margin-bottom:18px}
+
+    label{
+      display:block;
+      margin-bottom:8px;
+      font-size:13px;
+      font-weight:700;
+      color:#374151;
+    }
+
+    select,input{
+      width:100%;
+      height:52px;
+      padding:0 14px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#fff;
+      color:var(--text);
+      font-size:17px;
+      outline:none;
+      transition:.15s ease;
+    }
+
+    select:focus,input:focus{
+      border-color:#9ca3af;
+      box-shadow:0 0 0 4px rgba(17,24,39,.06);
+    }
+
+    .money{position:relative}
+
+    .money::before{
+      content:"¥";
+      position:absolute;
+      left:15px;
+      top:50%;
+      transform:translateY(-50%);
+      color:#6b7280;
+      font-weight:700;
+      pointer-events:none;
+    }
+
+    .money input{padding-left:35px}
+
+    .meta{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      margin-top:10px;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .error{
+      display:none;
+      margin-top:8px;
+      color:var(--danger);
+      font-size:12px;
+    }
+
+    .result{
+      margin-top:8px;
+      padding:18px;
+      border-radius:17px;
+      background:var(--accent);
+      color:#fff;
+    }
+
+    .result-label{
+      margin-bottom:6px;
+      color:#cbd5e1;
+      font-size:13px;
+    }
+
+    .result-value{
+      display:flex;
+      align-items:baseline;
+      gap:7px;
+      font-size:36px;
+      line-height:1.15;
+      font-weight:800;
+      letter-spacing:-.03em;
+    }
+
+    .result-value small{
+      color:#cbd5e1;
+      font-size:13px;
+      font-weight:600;
+      letter-spacing:0;
+    }
+
+    .detail{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:14px;
+    }
+
+    .detail div{
+      padding:12px;
+      border-radius:13px;
+      background:rgba(255,255,255,.07);
+    }
+
+    .detail span{
+      display:block;
+      margin-bottom:4px;
+      color:#cbd5e1;
+      font-size:11px;
+    }
+
+    .detail strong{font-size:15px}
+
+    .formula{
+      margin-top:16px;
+      padding:14px 15px;
+      border:1px solid var(--line);
+      border-radius:15px;
+      background:var(--soft);
+      color:#4b5563;
+      font-size:12.5px;
+      line-height:1.65;
+    }
+
+    .formula strong{color:#1f2937}
+
+    .note{
+      margin:14px 2px 0;
+      color:#9ca3af;
+      font-size:11px;
+      line-height:1.6;
+    }
+
+    @media(max-width:420px){
+      .card{padding:18px}
+      h1{font-size:25px}
+      .result-value{font-size:32px}
+      .meta{flex-direction:column;gap:4px}
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>社員購入価格 計算</h1>
+    <p class="sub">ブランドと税抜価格を入力すると、社員購入価格を自動計算します。</p>
+
+    <section class="card">
+      <div class="field">
+        <label for="brand">ブランド</label>
+        <select id="brand"></select>
+      </div>
+
+      <div class="field">
+        <label for="price">税抜価格</label>
+        <div class="money">
+          <input
+            id="price"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            step="1"
+            placeholder="例：12000"
+            autocomplete="off"
+          />
+        </div>
+        <div class="meta">
+          <span id="rateText"></span>
+          <span>給与相当：購入金額の12%</span>
+        </div>
+        <div class="error" id="error">0円より大きい金額を入力してください。</div>
+      </div>
+
+      <div class="result" aria-live="polite">
+        <div class="result-label">社員購入価格</div>
+        <div class="result-value">
+          <span id="result">—</span><small>円</small>
+        </div>
+
+        <div class="detail">
+          <div>
+            <span>原価</span>
+            <strong id="cost">—</strong>
+          </div>
+          <div>
+            <span>給与相当額（12%）</span>
+            <strong id="salary">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="formula">
+        <strong>計算式</strong><br />
+        原価 z ＋ 給与相当額 y ＝ 社員購入価格 x<br />
+        y ＝ 0.12x のため、z ＝ 0.88x → <strong>x ＝ z ÷ 0.88</strong>
+      </div>
+
+      <p class="note">
+        ※ ブランドごとの原価率はページ内の設定値を使用しています。計算結果は1円単位で四捨五入しています。
+      </p>
+    </section>
+  </main>
+
+  <script>
+    // ==========================================
+    // ブランド設定
+    // 原価率を変更する場合は rate の値だけ変更してください。
+    // 例：65% → 0.65
+    // ==========================================
+    const BRANDS = [
+      { name: "HereNess", rate: 0.65 },
+      { name: "VIVO KIDS", rate: 0.80 },
+      { name: "G+", rate: 0.60 },
+      { name: "TB", rate: 0.60 }
+    ];
+
+    const SALARY_RATE = 0.12;
+
+    const brand = document.getElementById("brand");
+    const price = document.getElementById("price");
+    const result = document.getElementById("result");
+    const cost = document.getElementById("cost");
+    const salary = document.getElementById("salary");
+    const rateText = document.getElementById("rateText");
+    const error = document.getElementById("error");
+
+    function yen(n) {
+      return Math.round(n).toLocaleString("ja-JP") + "円";
+    }
+
+    function setupBrands() {
+      BRANDS.forEach((item, index) => {
+        const option = document.createElement("option");
+        option.value = index;
+        option.textContent = item.name;
+        brand.appendChild(option);
+      });
+    }
+
+    function calculate() {
+      const selected = BRANDS[Number(brand.value)];
+      const p = Number(price.value);
+
+      rateText.textContent = `原価率：${Math.round(selected.rate * 100)}%`;
+
+      if (!price.value) {
+        result.textContent = "—";
+        cost.textContent = "—";
+        salary.textContent = "—";
+        error.style.display = "none";
+        return;
+      }
+
+      if (!Number.isFinite(p) || p <= 0) {
+        result.textContent = "—";
+        cost.textContent = "—";
+        salary.textContent = "—";
+        error.style.display = "block";
+        return;
+      }
+
+      error.style.display = "none";
+
+      const z = p * selected.rate;
+      const x = z / (1 - SALARY_RATE);
+      const y = x * SALARY_RATE;
+
+      result.textContent = Math.round(x).toLocaleString("ja-JP");
+      cost.textContent = yen(z);
+      salary.textContent = yen(y);
+    }
+
+    setupBrands();
+    brand.addEventListener("change", calculate);
+    price.addEventListener("input", calculate);
+    calculate();
+  </script>
+</body>
+</html>
