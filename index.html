@@ -7,332 +7,909 @@
   <meta name="color-scheme" content="light" />
   <title>社員購入価格 計算</title>
   <style>
-    :root{
-      --bg:#f3f4f6;
-      --card:#ffffff;
-      --text:#111827;
-      --muted:#6b7280;
-      --line:#e5e7eb;
-      --accent:#111827;
-      --soft:#f9fafb;
-      --danger:#b91c1c;
-    }
-
+    :root{--bg:#f3f4f6;--card:#fff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--accent:#111827;--soft:#f9fafb;--danger:#b91c1c;}
     *{box-sizing:border-box}
-
-    body{
-      margin:0;
-      min-height:100vh;
-      padding:24px 16px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",
-        "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
-      color:var(--text);
-      background:
-        radial-gradient(circle at 20% 0%, rgba(255,255,255,.95) 0, rgba(255,255,255,.55) 28%, transparent 55%),
-        var(--bg);
-    }
-
+    body{margin:0;min-height:100vh;padding:24px 16px;display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:var(--text);background:radial-gradient(circle at 20% 0%,rgba(255,255,255,.95) 0,rgba(255,255,255,.55) 28%,transparent 55%),var(--bg)}
     .wrap{width:min(100%,520px)}
-
-    h1{
-      margin:0 0 6px;
-      font-size:28px;
-      line-height:1.25;
-      letter-spacing:-.03em;
-    }
-
-    .sub{
-      margin:0 0 22px;
-      color:var(--muted);
-      font-size:14px;
-      line-height:1.6;
-    }
-
-    .card{
-      padding:22px;
-      background:var(--card);
-      border:1px solid rgba(17,24,39,.06);
-      border-radius:22px;
-      box-shadow:0 18px 50px rgba(17,24,39,.08);
-    }
-
+    h1{margin:0 0 6px;font-size:28px;line-height:1.25;letter-spacing:-.03em}
+    .sub{margin:0 0 22px;color:var(--muted);font-size:14px;line-height:1.6}
+    .card{padding:22px;background:var(--card);border:1px solid rgba(17,24,39,.06);border-radius:22px;box-shadow:0 18px 50px rgba(17,24,39,.08)}
     .field{margin-bottom:18px}
-
-    label{
-      display:block;
-      margin-bottom:8px;
-      font-size:13px;
-      font-weight:700;
-      color:#374151;
-    }
-
-    select,input{
-      width:100%;
-      height:52px;
-      padding:0 14px;
-      border:1px solid var(--line);
-      border-radius:14px;
-      background:#fff;
-      color:var(--text);
-      font-size:17px;
-      outline:none;
-      transition:.15s ease;
-    }
-
-    select:focus,input:focus{
-      border-color:#9ca3af;
-      box-shadow:0 0 0 4px rgba(17,24,39,.06);
-    }
-
-    .money{position:relative}
-
-    .money::before{
-      content:"¥";
-      position:absolute;
-      left:15px;
-      top:50%;
-      transform:translateY(-50%);
-      color:#6b7280;
-      font-weight:700;
-      pointer-events:none;
-    }
-
+    label{display:block;margin-bottom:8px;font-size:13px;font-weight:700;color:#374151}
+    input{width:100%;height:52px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--text);font-size:17px;outline:none;transition:.15s ease}
+    input:focus{border-color:#9ca3af;box-shadow:0 0 0 4px rgba(17,24,39,.06)}
+    .money,.percent,.autocomplete{position:relative}
+    .money::before{content:"¥";position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#6b7280;font-weight:700;pointer-events:none}
     .money input{padding-left:35px}
-
-    .meta{
-      display:flex;
-      justify-content:space-between;
-      gap:12px;
-      margin-top:10px;
-      color:var(--muted);
-      font-size:12px;
-    }
-
-    .error{
-      display:none;
-      margin-top:8px;
-      color:var(--danger);
-      font-size:12px;
-    }
-
-    .result{
-      margin-top:8px;
-      padding:18px;
-      border-radius:17px;
-      background:var(--accent);
-      color:#fff;
-    }
-
-    .result-label{
-      margin-bottom:6px;
-      color:#cbd5e1;
-      font-size:13px;
-    }
-
-    .result-value{
-      display:flex;
-      align-items:baseline;
-      gap:7px;
-      font-size:36px;
-      line-height:1.15;
-      font-weight:800;
-      letter-spacing:-.03em;
-    }
-
-    .result-value small{
-      color:#cbd5e1;
-      font-size:13px;
-      font-weight:600;
-      letter-spacing:0;
-    }
-
-    .detail{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:10px;
-      margin-top:14px;
-    }
-
-    .detail div{
-      padding:12px;
-      border-radius:13px;
-      background:rgba(255,255,255,.07);
-    }
-
-    .detail span{
-      display:block;
-      margin-bottom:4px;
-      color:#cbd5e1;
-      font-size:11px;
-    }
-
+    .percent::after{content:"%";position:absolute;right:15px;top:50%;transform:translateY(-50%);color:#6b7280;font-weight:700;pointer-events:none}
+    .percent input{padding-right:38px}
+    .autocomplete input{padding-right:42px}
+    .search-icon{position:absolute;right:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#9ca3af;pointer-events:none}
+    .suggestions{display:none;position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);max-height:280px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 35px rgba(17,24,39,.14);padding:6px}
+    .suggestions.open{display:block}
+    .suggestion{width:100%;padding:11px 12px;border:0;border-radius:10px;background:#fff;text-align:left;color:var(--text);font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .suggestion:hover,.suggestion.active{background:#f3f4f6}
+    .suggestion-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .suggestion-rate{flex:0 0 auto;font-size:12px;color:var(--muted)}
+    .suggestion-empty{padding:12px;color:var(--muted);font-size:13px}
+    .meta{display:flex;justify-content:space-between;gap:12px;margin-top:10px;color:var(--muted);font-size:12px}
+    .hint{margin-top:8px;color:var(--muted);font-size:12px;line-height:1.5}
+    .error{display:none;margin-top:8px;color:var(--danger);font-size:12px;line-height:1.5}
+    .result{margin-top:8px;padding:18px;border-radius:17px;background:var(--accent);color:#fff}
+    .result-label{margin-bottom:6px;color:#cbd5e1;font-size:13px}
+    .result-value{display:flex;align-items:baseline;gap:7px;font-size:36px;line-height:1.15;font-weight:800;letter-spacing:-.03em}
+    .result-value small{color:#cbd5e1;font-size:13px;font-weight:600;letter-spacing:0}
+    .detail{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+    .detail div{padding:12px;border-radius:13px;background:rgba(255,255,255,.07)}
+    .detail span{display:block;margin-bottom:4px;color:#cbd5e1;font-size:11px}
     .detail strong{font-size:15px}
-
-    .formula{
-      margin-top:16px;
-      padding:14px 15px;
-      border:1px solid var(--line);
-      border-radius:15px;
-      background:var(--soft);
-      color:#4b5563;
-      font-size:12.5px;
-      line-height:1.65;
-    }
-
+    .formula{margin-top:16px;padding:14px 15px;border:1px solid var(--line);border-radius:15px;background:var(--soft);color:#4b5563;font-size:12.5px;line-height:1.65}
     .formula strong{color:#1f2937}
-
-    .note{
-      margin:14px 2px 0;
-      color:#9ca3af;
-      font-size:11px;
-      line-height:1.6;
-    }
-
-    @media(max-width:420px){
-      .card{padding:18px}
-      h1{font-size:25px}
-      .result-value{font-size:32px}
-      .meta{flex-direction:column;gap:4px}
-    }
+    .note{margin:14px 2px 0;color:#9ca3af;font-size:11px;line-height:1.6}
+    .hidden{display:none}
+    @media(max-width:420px){.card{padding:18px}h1{font-size:25px}.result-value{font-size:32px}.meta{flex-direction:column;gap:4px}.suggestions{max-height:240px}}
   </style>
 </head>
 <body>
   <main class="wrap">
     <h1>社員購入価格 計算</h1>
-    <p class="sub">ブランドと税抜価格を入力すると、社員購入価格を自動計算します。</p>
+    <p class="sub">ブランド名を入力して候補から選び、税抜価格を入力すると社員購入価格を自動計算します。</p>
 
     <section class="card">
       <div class="field">
-        <label for="brand">ブランド</label>
-        <select id="brand"></select>
+        <label for="brandInput">ブランド</label>
+        <div class="autocomplete" id="autocomplete">
+          <input id="brandInput" type="text" placeholder="ブランド名を入力" autocomplete="off" autocapitalize="off" spellcheck="false" aria-autocomplete="list" aria-expanded="false" />
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <div class="suggestions" id="suggestions" role="listbox"></div>
+        </div>
+        <div class="meta"><span id="rateText">掛け率：—</span><span id="brandCount"></span></div>
+        <div class="error" id="brandError">候補からブランドを選択してください。</div>
+      </div>
+
+      <div class="field hidden" id="rangeField">
+        <label for="customRate">掛け率</label>
+        <div class="percent"><input id="customRate" type="number" inputmode="decimal" step="0.1" /></div>
+        <div class="hint" id="rangeHint"></div>
+        <div class="error" id="rateError"></div>
       </div>
 
       <div class="field">
         <label for="price">税抜価格</label>
-        <div class="money">
-          <input
-            id="price"
-            type="number"
-            inputmode="numeric"
-            min="0"
-            step="1"
-            placeholder="例：12000"
-            autocomplete="off"
-          />
-        </div>
-        <div class="meta">
-          <span id="rateText"></span>
-          <span>給与相当：購入金額の12%</span>
-        </div>
-        <div class="error" id="error">0円より大きい金額を入力してください。</div>
+        <div class="money"><input id="price" type="number" inputmode="numeric" min="0" step="1" placeholder="例：12000" autocomplete="off" /></div>
+        <div class="meta"><span>給与相当：購入金額の12%</span></div>
+        <div class="error" id="priceError">0円より大きい金額を入力してください。</div>
       </div>
 
       <div class="result" aria-live="polite">
         <div class="result-label">社員購入価格</div>
-        <div class="result-value">
-          <span id="result">—</span><small>円</small>
-        </div>
-
+        <div class="result-value"><span id="result">—</span><small>円</small></div>
         <div class="detail">
-          <div>
-            <span>原価</span>
-            <strong id="cost">—</strong>
-          </div>
-          <div>
-            <span>給与相当額（12%）</span>
-            <strong id="salary">—</strong>
-          </div>
+          <div><span>原価</span><strong id="cost">—</strong></div>
+          <div><span>給与相当額（12%）</span><strong id="salary">—</strong></div>
         </div>
       </div>
 
-      <div class="formula">
-        <strong>計算式</strong><br />
-        原価 z ＋ 給与相当額 y ＝ 社員購入価格 x<br />
-        y ＝ 0.12x のため、z ＝ 0.88x → <strong>x ＝ z ÷ 0.88</strong>
-      </div>
-
-      <p class="note">
-        ※ ブランドごとの原価率はページ内の設定値を使用しています。計算結果は1円単位で四捨五入しています。
-      </p>
+      <div class="formula"><strong>計算式</strong><br />原価 z ＝ 税抜価格 × 掛け率<br />社員購入価格 x ＝ z ÷ 0.88</div>
+      <p class="note">※ ブランド名は一部だけ入力しても候補を絞り込めます。候補からブランドを選択すると掛け率が反映されます。</p>
     </section>
   </main>
 
   <script>
-    // ==========================================
-    // ブランド設定
-    // 原価率を変更する場合は rate の値だけ変更してください。
-    // 例：65% → 0.65
-    // ==========================================
     const BRANDS = [
-      { name: "HereNess", rate: 0.65 },
-      { name: "VIVO KIDS", rate: 0.80 },
-      { name: "G+", rate: 0.60 },
-      { name: "TB", rate: 0.60 }
-    ];
+  {
+    "name": "Aggressive Design",
+    "type": "fixed",
+    "rate": 0.75,
+    "display": "75%"
+  },
+  {
+    "name": "BENI BITES",
+    "type": "fixed",
+    "rate": 0.8,
+    "display": "80%"
+  },
+  {
+    "name": "BLUE ICE",
+    "type": "range",
+    "min": 0.7,
+    "max": 0.75,
+    "display": "70~75%"
+  },
+  {
+    "name": "BOOKMAN",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "BUFF",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "COGHLAN'S",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "Collonil",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "DANG SHADES",
+    "type": "fixed",
+    "rate": 0.6,
+    "display": "60%"
+  },
+  {
+    "name": "DexShell",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "DON’T PANIC",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "Enemoti",
+    "type": "fixed",
+    "rate": 0.6,
+    "display": "60%"
+  },
+  {
+    "name": "extremities",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "FAVSOL",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "finetrack",
+    "type": "fixed",
+    "rate": 0.73,
+    "display": "73%"
+  },
+  {
+    "name": "FIRE DRAGON",
+    "type": "fixed",
+    "rate": 0.75,
+    "display": "75%"
+  },
+  {
+    "name": "FITS",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "GEAR AID",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "GONTEX",
+    "type": "fixed",
+    "rate": 0.6,
+    "display": "60%"
+  },
+  {
+    "name": "Granger's",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "GRANITE GEAR",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "GU",
+    "type": "fixed",
+    "rate": 0.75,
+    "display": "75%"
+  },
+  {
+    "name": "Gurney Goo",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "Halo Commodity",
+    "type": "range",
+    "min": 0.65,
+    "max": 0.7,
+    "display": "65~70%"
+  },
+  {
+    "name": "HILLSOUND",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "HOUDINI",
+    "type": "fixed",
+    "rate": 0.73,
+    "display": "73%"
+  },
+  {
+    "name": "Hydrapak",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "injinji",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "INNER FACT",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "inov-8",
+    "type": "fixed",
+    "rate": 0.6,
+    "display": "60%"
+  },
+  {
+    "name": "JASON MARKK",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "KATADYN",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "KONG",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "LEKI",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "LIFE SYSTEM",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "LOKSAK",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "Mag-on",
+    "type": "fixed",
+    "rate": 0.6,
+    "display": "60%"
+  },
+  {
+    "name": "Matador",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "Maurten",
+    "type": "fixed",
+    "rate": 0.75,
+    "display": "75%"
+  },
+  {
+    "name": "Melrose",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "milestone",
+    "type": "range",
+    "min": 0.7,
+    "max": 0.8,
+    "display": "70~80%"
+  },
+  {
+    "name": "Millet",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "MOUNTAIN KING",
+    "type": "fixed",
+    "rate": 0.75,
+    "display": "75%"
+  },
+  {
+    "name": "Naked",
+    "type": "fixed",
+    "rate": 0.68,
+    "display": "68%"
+  },
+  {
+    "name": "NALGENE",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "NATHAN",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "New-HALE",
+    "type": "fixed",
+    "rate": 0.65,
+    "display": "65%"
+  },
+  {
+    "name": "Norrona",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "NORTEC",
+    "type": "fixed",
+    "rate": 0.75,
+    "display": "75%"
+  },
+  {
+    "name": "OLENO",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "OPINEL",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "ORTLIEB",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "OUTDOOR RESEARCH",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "PAAGO WORKS",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "PEPPER SPRAY",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "PETZL",
+    "type": "fixed",
+    "rate": 0.75,
+    "display": "75%"
+  },
+  {
+    "name": "PIRANHA",
+    "type": "fixed",
+    "rate": 0.75,
+    "display": "75%"
+  },
+  {
+    "name": "POINT6",
+    "type": "fixed",
+    "rate": 0.6,
+    "display": "60%"
+  },
+  {
+    "name": "PRIMUS",
+    "type": "fixed",
+    "rate": 0.75,
+    "display": "75%"
+  },
+  {
+    "name": "PRO-TEC",
+    "type": "fixed",
+    "rate": 0.65,
+    "display": "65%"
+  },
+  {
+    "name": "Rab",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "SAYSKY",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "SHAKE HANDS",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "SILVA",
+    "type": "fixed",
+    "rate": 0.75,
+    "display": "75%"
+  },
+  {
+    "name": "SMITH",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "SOL",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "SOTO",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "SPLC",
+    "type": "fixed",
+    "rate": 0.75,
+    "display": "75%"
+  },
+  {
+    "name": "STATIC",
+    "type": "fixed",
+    "rate": 0.75,
+    "display": "75%"
+  },
+  {
+    "name": "STRYD",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "SWANY",
+    "type": "fixed",
+    "rate": 0.75,
+    "display": "75%"
+  },
+  {
+    "name": "T8",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "THERAGUN",
+    "type": "fixed",
+    "rate": 0.8,
+    "display": "80%"
+  },
+  {
+    "name": "THERMOS",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "TIFOSI",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "TRANGIA",
+    "type": "fixed",
+    "rate": 0.75,
+    "display": "75%"
+  },
+  {
+    "name": "TYMER",
+    "type": "fixed",
+    "rate": 0.65,
+    "display": "65%"
+  },
+  {
+    "name": "UltrAspire",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "VARGO",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "VESPA",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "Vivobarefoot",
+    "type": "fixed",
+    "rate": 0.6,
+    "display": "60%"
+  },
+  {
+    "name": "WAHOO",
+    "type": "fixed",
+    "rate": 0.85,
+    "display": "85%"
+  },
+  {
+    "name": "XEROSHOES",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "ZEN NUTRITION",
+    "type": "range",
+    "min": 0.7,
+    "max": 0.75,
+    "display": "70~75%"
+  },
+  {
+    "name": "コーラ",
+    "type": "fixed",
+    "rate": 0.65,
+    "display": "65%"
+  },
+  {
+    "name": "スポーツようかん",
+    "type": "fixed",
+    "rate": 0.75,
+    "display": "75%"
+  },
+  {
+    "name": "ソーヤー",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "テングバーム",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "ヒル下がりのジョニー",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "マジックマウンテン",
+    "type": "range",
+    "min": 0.7,
+    "max": 0.75,
+    "display": "70~75%"
+  },
+  {
+    "name": "ミドリ安全",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "メダリスト",
+    "type": "fixed",
+    "rate": 0.8,
+    "display": "80%"
+  },
+  {
+    "name": "尾西食品",
+    "type": "fixed",
+    "rate": 0.85,
+    "display": "85%"
+  },
+  {
+    "name": "株式会社ユーザベース",
+    "type": "missing",
+    "display": "未設定"
+  },
+  {
+    "name": "森海谷",
+    "type": "fixed",
+    "rate": 0.75,
+    "display": "75%"
+  },
+  {
+    "name": "熊に金棒",
+    "type": "fixed",
+    "rate": 0.7,
+    "display": "70%"
+  },
+  {
+    "name": "その他(社内品)",
+    "type": "fixed",
+    "rate": 0.6,
+    "display": "60%"
+  }
 
+];
     const SALARY_RATE = 0.12;
 
-    const brand = document.getElementById("brand");
-    const price = document.getElementById("price");
-    const result = document.getElementById("result");
-    const cost = document.getElementById("cost");
-    const salary = document.getElementById("salary");
-    const rateText = document.getElementById("rateText");
-    const error = document.getElementById("error");
+    const collator = new Intl.Collator('ja', { sensitivity:'base', numeric:true });
+    BRANDS.sort((a,b) => collator.compare(a.name,b.name));
 
-    function yen(n) {
-      return Math.round(n).toLocaleString("ja-JP") + "円";
+    const brandInput = document.getElementById('brandInput');
+    const suggestions = document.getElementById('suggestions');
+    const brandError = document.getElementById('brandError');
+    const brandCount = document.getElementById('brandCount');
+    const price = document.getElementById('price');
+    const result = document.getElementById('result');
+    const cost = document.getElementById('cost');
+    const salary = document.getElementById('salary');
+    const rateText = document.getElementById('rateText');
+    const rangeField = document.getElementById('rangeField');
+    const customRate = document.getElementById('customRate');
+    const rangeHint = document.getElementById('rangeHint');
+    const rateError = document.getElementById('rateError');
+    const priceError = document.getElementById('priceError');
+
+    let selectedBrand = null;
+    let filteredBrands = [];
+    let activeIndex = -1;
+
+    brandCount.textContent = `ブランド数：${BRANDS.length}`;
+
+    function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
+
+    function normalize(s) {
+      return String(s || '')
+        .normalize('NFKC')
+        .toLocaleLowerCase('ja')
+        .replace(/[\s\-_・./'’“”\"()（）]+/g, '');
     }
 
-    function setupBrands() {
-      BRANDS.forEach((item, index) => {
-        const option = document.createElement("option");
-        option.value = index;
-        option.textContent = item.name;
-        brand.appendChild(option);
+    function scoreBrand(item, query) {
+      const name = normalize(item.name);
+      const q = normalize(query);
+      if (!q) return 10;
+      if (name === q) return 0;
+      if (name.startsWith(q)) return 1;
+      if (name.includes(q)) return 2;
+      // 入力文字を順番に含むブランドも候補に残す（簡易あいまい検索）
+      let pos = 0;
+      for (const ch of q) {
+        pos = name.indexOf(ch, pos);
+        if (pos === -1) return 99;
+        pos += 1;
+      }
+      return 3;
+    }
+
+    function getMatches(query) {
+      return BRANDS
+        .map(item => ({ item, score: scoreBrand(item, query) }))
+        .filter(x => x.score < 99)
+        .sort((a,b) => a.score - b.score || collator.compare(a.item.name,b.item.name))
+        .slice(0, 12)
+        .map(x => x.item);
+    }
+
+    function openSuggestions() {
+      suggestions.classList.add('open');
+      brandInput.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeSuggestions() {
+      suggestions.classList.remove('open');
+      brandInput.setAttribute('aria-expanded', 'false');
+      activeIndex = -1;
+    }
+
+    function renderSuggestions(query) {
+      filteredBrands = getMatches(query);
+      suggestions.innerHTML = '';
+      activeIndex = -1;
+
+      if (!filteredBrands.length) {
+        const empty = document.createElement('div');
+        empty.className = 'suggestion-empty';
+        empty.textContent = '該当するブランドがありません';
+        suggestions.appendChild(empty);
+        openSuggestions();
+        return;
+      }
+
+      filteredBrands.forEach((item, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'suggestion';
+        btn.setAttribute('role', 'option');
+        btn.innerHTML = `<span class="suggestion-name"></span><span class="suggestion-rate"></span>`;
+        btn.querySelector('.suggestion-name').textContent = item.name;
+        btn.querySelector('.suggestion-rate').textContent = item.display || '';
+        btn.addEventListener('mousedown', e => e.preventDefault());
+        btn.addEventListener('click', () => chooseBrand(item));
+        suggestions.appendChild(btn);
       });
+      openSuggestions();
+    }
+
+    function setActive(index) {
+      const buttons = [...suggestions.querySelectorAll('.suggestion')];
+      buttons.forEach(b => b.classList.remove('active'));
+      if (!buttons.length) return;
+      activeIndex = (index + buttons.length) % buttons.length;
+      buttons[activeIndex].classList.add('active');
+      buttons[activeIndex].scrollIntoView({ block:'nearest' });
+    }
+
+    function chooseBrand(item) {
+      selectedBrand = item;
+      brandInput.value = item.name;
+      brandError.style.display = 'none';
+      closeSuggestions();
+      configureRateField();
+    }
+
+    function selectedItem() { return selectedBrand; }
+
+    function clearBrandSelection() {
+      selectedBrand = null;
+      rateText.textContent = '掛け率：—';
+      rangeField.classList.add('hidden');
+      customRate.value = '';
+      rateError.style.display = 'none';
+      resetResult();
+    }
+
+    function configureRateField() {
+      const item = selectedItem();
+      rateError.style.display = 'none';
+      if (!item) {
+        clearBrandSelection();
+        return;
+      }
+      if (item.type === 'fixed') {
+        rangeField.classList.add('hidden');
+        rateText.textContent = `掛け率：${item.display}`;
+      } else if (item.type === 'range') {
+        rangeField.classList.remove('hidden');
+        customRate.min = item.min * 100;
+        customRate.max = item.max * 100;
+        customRate.value = '';
+        customRate.placeholder = `${item.min * 100}〜${item.max * 100}`;
+        rangeHint.textContent = `このブランドは ${item.display} の範囲指定です。実際の掛け率を入力してください。`;
+        rateText.textContent = `掛け率：${item.display}`;
+      } else {
+        rangeField.classList.add('hidden');
+        rateText.textContent = '掛け率：未設定';
+      }
+      calculate();
+    }
+
+    function getRate() {
+      const item = selectedItem();
+      if (!item) return null;
+      if (item.type === 'fixed') return item.rate;
+      if (item.type === 'range') {
+        const pct = Number(customRate.value);
+        if (!customRate.value) return null;
+        if (!Number.isFinite(pct) || pct < item.min * 100 || pct > item.max * 100) {
+          rateError.textContent = `${item.min * 100}〜${item.max * 100}%の範囲で入力してください。`;
+          rateError.style.display = 'block';
+          return null;
+        }
+        rateError.style.display = 'none';
+        return pct / 100;
+      }
+      return null;
+    }
+
+    function resetResult() {
+      result.textContent = '—';
+      cost.textContent = '—';
+      salary.textContent = '—';
     }
 
     function calculate() {
-      const selected = BRANDS[Number(brand.value)];
+      const item = selectedItem();
       const p = Number(price.value);
+      const rate = getRate();
 
-      rateText.textContent = `原価率：${Math.round(selected.rate * 100)}%`;
+      if (!item) { resetResult(); return; }
+      if (!price.value) { priceError.style.display = 'none'; resetResult(); return; }
+      if (!Number.isFinite(p) || p <= 0) { priceError.style.display = 'block'; resetResult(); return; }
+      priceError.style.display = 'none';
 
-      if (!price.value) {
-        result.textContent = "—";
-        cost.textContent = "—";
-        salary.textContent = "—";
-        error.style.display = "none";
-        return;
-      }
+      if (item.type === 'missing' || item.type === 'unknown') { resetResult(); return; }
+      if (rate === null) { resetResult(); return; }
 
-      if (!Number.isFinite(p) || p <= 0) {
-        result.textContent = "—";
-        cost.textContent = "—";
-        salary.textContent = "—";
-        error.style.display = "block";
-        return;
-      }
-
-      error.style.display = "none";
-
-      const z = p * selected.rate;
+      const z = p * rate;
       const x = z / (1 - SALARY_RATE);
       const y = x * SALARY_RATE;
-
-      result.textContent = Math.round(x).toLocaleString("ja-JP");
+      result.textContent = Math.round(x).toLocaleString('ja-JP');
       cost.textContent = yen(z);
       salary.textContent = yen(y);
     }
 
-    setupBrands();
-    brand.addEventListener("change", calculate);
-    price.addEventListener("input", calculate);
-    calculate();
+    brandInput.addEventListener('focus', () => renderSuggestions(brandInput.value));
+    brandInput.addEventListener('input', () => {
+      if (selectedBrand && brandInput.value !== selectedBrand.name) clearBrandSelection();
+      brandError.style.display = 'none';
+      renderSuggestions(brandInput.value);
+    });
+    brandInput.addEventListener('keydown', e => {
+      if (!suggestions.classList.contains('open') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        renderSuggestions(brandInput.value);
+      }
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActive(activeIndex + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(activeIndex - 1); }
+      else if (e.key === 'Enter') {
+        if (filteredBrands.length) {
+          e.preventDefault();
+          chooseBrand(filteredBrands[activeIndex >= 0 ? activeIndex : 0]);
+        }
+      } else if (e.key === 'Escape') closeSuggestions();
+    });
+    brandInput.addEventListener('blur', () => {
+      setTimeout(() => {
+        closeSuggestions();
+        if (brandInput.value && !selectedBrand) {
+          const exact = BRANDS.find(x => normalize(x.name) === normalize(brandInput.value));
+          if (exact) chooseBrand(exact);
+          else brandError.style.display = 'block';
+        }
+      }, 120);
+    });
+
+    customRate.addEventListener('input', calculate);
+    price.addEventListener('input', calculate);
   </script>
 </body>
 </html>
